@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SiagaEvakuasi — Perencanaan & Evaluasi Simulasi Evakuasi Sekolah</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        siaga: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        .fade-in { animation: fadeIn 0.18s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Print Stylesheet Dinamis untuk A4 / F4 */
+        @media print {
+            .no-print { display: none !important; }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                display: block !important;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .print-only { display: block !important; }
+            .print-area {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            table { border-collapse: collapse !important; width: 100% !important; }
+            th, td { border: 1px solid #94a3b8 !important; color: #000 !important; }
+            tr { break-inside: avoid; page-break-inside: avoid; }
+            .page-break { page-break-before: always; break-before: page; }
+        }
+    </style>
+    <style id="dynamic-page-size">
+        @page { size: A4 portrait; margin: 14mm; }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col lg:flex-row transition-colors duration-200 font-sans antialiased">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 no-print">
+        <div class="flex items-center gap-2.5">
+            <button onclick="toggleSidebar()" class="p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Buka Menu">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-siaga-600 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                </div>
+                <span class="font-bold text-base tracking-tight">
+                    Siaga<span class="text-siaga-600 dark:text-siaga-500">Evakuasi</span>
+                </span>
+            </div>
+        </div>
+        <button onclick="toggleTheme()" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Ganti Tema">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm hidden lg:hidden no-print"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out no-print shrink-0">
+        <div class="p-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-siaga-600 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base leading-tight">
+                        Siaga<span class="text-siaga-600 dark:text-siaga-500">Evakuasi</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">SPAB & Keselamatan Sekolah</p>
+                </div>
+            </div>
+            <button onclick="toggleSidebar()" class="lg:hidden p-1 text-slate-400 hover:text-slate-600">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <nav class="flex-1 p-3 space-y-1">
+            <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dasbor Ringkasan
+            </button>
+            <button onclick="navigate('peta')" data-nav="peta" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+                <i data-lucide="map-pin" class="w-4 h-4"></i> Peta & Daftar PIC
+            </button>
+            <button onclick="navigate('timer')" data-nav="timer" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+                <i data-lucide="timer" class="w-4 h-4"></i> Timer & Hambatan
+            </button>
+            <button onclick="navigate('checklist')" data-nav="checklist" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+                <i data-lucide="clipboard-check" class="w-4 h-4"></i> Checklist Jalur
+            </button>
+            <button onclick="navigate('pengaturan')" data-nav="pengaturan" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+                <i data-lucide="settings" class="w-4 h-4"></i> Pengaturan & Cetak
+            </button>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="p-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+            <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+                <div class="flex items-center justify-between text-[11px] font-medium mb-1">
+                    <span class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Tersimpan otomatis
+                    </span>
+                    <span id="storage-size-text" class="font-mono text-[10px] text-slate-500">0.0 KB</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div id="storage-size-bar" class="h-full bg-siaga-600 rounded-full transition-all" style="width: 3%"></div>
+                </div>
+            </div>
+
+            <button onclick="toggleTheme()" class="hidden lg:flex w-full items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span class="flex items-center gap-2">
+                    <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                    <span class="dark:hidden">Mode Gelap</span>
+                    <span class="hidden dark:inline">Mode Terang</span>
+                </span>
+            </button>
+
+            <button onclick="handleResetDummy()" class="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data Dummy
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        <div id="app-view" class="fade-in"></div>
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Hidden File Input for JSON Backup Import -->
+    <input id="json-import-input" type="file" accept=".json" onchange="handleImportJSON(event)" class="hidden">
+
+    <script>
+        // ============================================================
+        // 1. KONSTANTA & DATA DUMMY AWAL
+        // ============================================================
+        const STORAGE_KEY = 'siaga_evakuasi_v1';
+
+        const DEFAULT_STATE = {
+            theme: 'light',
+            profile: {
+                schoolName: 'SMPN 1 Nusantara',
+                address: 'Jl. Pendidikan No. 45, Surakarta, Jawa Tengah 57126',
+                principalName: 'Drs. H. Bambang Sutrisno, M.Pd.',
+                principalNip: '19680412 199412 1 002',
+                k3Coordinator: 'Agus Pratama, S.Si.',
+                targetMinutes: 5,
+                paperSize: 'A4' // 'A4' atau 'F4'
+            },
+            pics: [
+                { id: 'pic-1', building: 'Gedung A', floor: 'Lantai 1', room: 'Kelas VII A', sweeper: 'Budi Santoso, S.Pd.', attendance: 'Siti Aminah, S.Pd.', companion: 'Rizky Hidayat', assembly: 'TK-1' },
+                { id: 'pic-2', building: 'Gedung A', floor: 'Lantai 2', room: 'Kelas VIII B', sweeper: 'Dewi Lestari, S.Pd.', attendance: 'Hendra Wijaya', companion: 'Nadia Putri', assembly: 'TK-1' },
+                { id: 'pic-3', building: 'Gedung B', floor: 'Lantai 1', room: 'Lab IPA', sweeper: 'Agus Pratama, S.Si.', attendance: 'Ratna Sari, S.Pd.', companion: 'Fajar Nugroho', assembly: 'TK-2' },
+                { id: 'pic-4', building: 'Gedung B', floor: 'Lantai 2', room: 'Kelas IX A', sweeper: 'Sri Wahyuni, S.Pd.', attendance: 'Dedi Kurniawan', companion: 'Aulia Rahma', assembly: 'TK-2' }
+            ],
+            drills: [
+                {
+                    id: 'dr-1',
+                    date: '2026-12-18',
+                    scenario: 'Gempa Bumi',
+                    bellAt: '00:00',
+                    exitClassAt: '00:48',
+                    arriveAt: '02:15',
+                    headcountAt: '03:40',
+                    totalSeconds: 220,
+                    notes: 'Evakuasi berjalan tertib. Seluruh siswa memahami prosedur Lindungi-Tutup-Pegangan.'
+                }
+            ],
+            obstacles: [
+                { id: 'obs-1', location: 'Tangga Selatan Gedung A', description: 'Tumpukan 2 meja rusak di dekat belokan tangga memperlambat arus turun.', severity: 'Tinggi', date: '2026-12-18' },
+                { id: 'obs-2', location: 'Koridor Gedung B Lt. 1', description: 'Rambu arah evakuasi menuju TK-2 mulai pudar dan kurang terlihat.', severity: 'Sedang', date: '2026-12-18' }
+            ],
+            checklist: [
+                { id: 'chk-1', category: 'Pintu Darurat', item: 'Pintu keluar utama & darurat terbuka ke arah luar dan tidak terkunci saat KBM', status: 'Baik/Selesai', note: 'Sudah dicek tim keamanan.' },
+                { id: 'chk-2', category: 'Papan Arah/Signage', item: 'Rambu jalur evakuasi & tanda Titik Kumpul terlihat jelas di setiap sudut', status: 'Sedang Diperbaiki', note: 'Papan arah Gedung B Lt.1 sedang dicetak ulang.' },
+                { id: 'chk-3', category: 'Kotak P3K', item: 'Kotak P3K lengkap (perban, antiseptik, plester) & tidak kedaluwarsa', status: 'Baik/Selesai', note: 'Dikelola tim UKS.' },
+                { id: 'chk-4', category: 'APAR', item: 'APAR di dekat Lab IPA bertekanan hijau dan mudah dijangkau', status: 'Baik/Selesai', note: 'Kadaluarsa masih Desember 2027.' },
+                { id: 'chk-5', category: 'Jalur Koridor/Tangga', item: 'Tangga & koridor bebas dari barang penghalang/meja rusak', status: 'Belum', note: 'Segera pindahkan meja rusak di tangga selatan.' },
+                { id: 'chk-6', category: 'Sirine/Bel', item: 'Sirine / bel darurat / peluit cadangan terdengar jelas di seluruh gedung', status: 'Baik/Selesai', note: 'Uji bunyi berhasil minggu lalu.' }
+            ]
+        };
+
+        let STATE = structuredClone(DEFAULT_STATE);
+        let activeTab = 'dashboard';
+
+        // Filter checklist
+        let chkFilterCategory = 'Semua';
+        let chkFilterStatus = 'Semua';
+
+        // Edit PIC state
+        let editingPicId = null;
+
+        // Timer state
+        let drillRunning = false;
+        let drillElapsedSec = 0;
+        let drillInterval = null;
+        let activeMilestones = { bellAt: '', exitClassAt: '', arriveAt: '', headcountAt: '' };
+
+        // ============================================================
+        // 2. UTILITAS & LOCALSTORAGE
+        // ============================================================
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatMMSS(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.pics) && Array.isArray(parsed.checklist)) {
+                        STATE = {
+                            ...structuredClone(DEFAULT_STATE),
+                            ...parsed,
+                            profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) }
+                        };
+                    }
+                } else {
+                    saveState(true);
+                }
+            } catch (e) {
+                console.error('Gagal memuat localStorage:', e);
+            }
+        }
+
+        function saveState(silent = false) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+                updateStorageIndicator();
+                applyPaperSize();
+            } catch (e) {
+                if (!silent) showToast('Gagal menyimpan ke localStorage.', 'error');
+            }
+        }
+
+        function applyPaperSize() {
+            const styleEl = document.getElementById('dynamic-page-size');
+            if (!styleEl) return;
+            const size = STATE.profile?.paperSize === 'F4' ? '210mm 330mm' : 'A4 portrait';
+            styleEl.textContent = `@page { size: ${size}; margin: 12mm; }`;
+        }
+
+        function updateStorageIndicator() {
+            try {
+                const raw = JSON.stringify(STATE);
+                const kb = (new Blob([raw]).size / 1024).toFixed(1);
+                const textEl = document.getElementById('storage-size-text');
+                const barEl = document.getElementById('storage-size-bar');
+                if (textEl) textEl.textContent = `${kb} KB`;
+                if (barEl) barEl.style.width = `${Math.min(100, Math.max(3, (Number(kb) / 5120) * 100))}%`;
+            } catch {}
+        }
+
+        function applyTheme() {
+            if (STATE.theme === 'dark') document.documentElement.classList.add('dark');
+            else document.documentElement.classList.remove('dark');
+        }
+
+        function toggleTheme() {
+            STATE.theme = STATE.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            saveState(true);
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-siaga-600';
+            el.className = `px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white flex items-center gap-2 fade-in ${bg}`;
+            el.innerHTML = `<span>${escapeHTML(msg)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s';
+                setTimeout(() => el.remove(), 250);
+            }, 2800);
+        }
+
+        function handleResetDummy() {
+            const theme = STATE.theme;
+            STATE = structuredClone(DEFAULT_STATE);
+            STATE.theme = theme;
+            editingPicId = null;
+            saveState();
+            render();
+            showToast('Seluruh data berhasil dikembalikan ke data dummy awal.', 'info');
+        }
+
+        function navigate(tab) {
+            activeTab = tab;
+            const sb = document.getElementById('sidebar');
+            if (!sb.classList.contains('-translate-x-full') && window.innerWidth < 1024) toggleSidebar();
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = btn.dataset.nav === tab
+                    ? 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-orange-50 text-siaga-700 dark:bg-orange-950/40 dark:text-orange-400 transition-colors'
+                    : 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors';
+            });
+            render();
+        }
+
+        // ============================================================
+        // 3. AKSI PIC (TAMBAH / EDIT / HAPUS)
+        // ============================================================
+        function savePICForm(e) {
+            e.preventDefault();
+            const building = document.getElementById('pic-building').value.trim();
+            const floor = document.getElementById('pic-floor').value.trim();
+            const room = document.getElementById('pic-room').value.trim();
+            const sweeper = document.getElementById('pic-sweeper').value.trim();
+            const attendance = document.getElementById('pic-attendance').value.trim();
+            const companion = document.getElementById('pic-companion').value.trim();
+            const assembly = document.getElementById('pic-assembly').value;
+
+            if (!building || !floor || !room || !sweeper || !attendance || !companion) {
+                showToast('Semua kolom PIC (Gedung, Lantai, Rombel, dan 3 Peran) wajib diisi.', 'error');
+                return;
+            }
+
+            if (editingPicId) {
+                const idx = STATE.pics.findIndex(p => p.id === editingPicId);
+                if (idx >= 0) {
+                    STATE.pics[idx] = { ...STATE.pics[idx], building, floor, room, sweeper, attendance, companion, assembly };
+                }
+                editingPicId = null;
+                showToast('Data PIC berhasil diperbarui!');
+            } else {
+                STATE.pics.push({ id: 'pic-' + Date.now(), building, floor, room, sweeper, attendance, companion, assembly });
+                showToast('Data PIC ruangan baru ditambahkan!');
+            }
+            saveState();
+            render();
+        }
+
+        function startEditPIC(id) {
+            editingPicId = id;
+            render();
+            window.scrollTo({ top: 320, behavior: 'smooth' });
+        }
+
+        function cancelEditPIC() {
+            editingPicId = null;
+            render();
+        }
+
+        function deletePIC(id) {
+            STATE.pics = STATE.pics.filter(p => p.id !== id);
+            if (editingPicId === id) editingPicId = null;
+            saveState();
+            render();
+            showToast('Data penanggung jawab dihapus.', 'info');
+        }
+
+        // ============================================================
+        // 4. AKSI TIMER & HAMBATAN FISIK
+        // ============================================================
+        function toggleDrillTimer() {
+            if (drillRunning) {
+                clearInterval(drillInterval);
+                drillRunning = false;
+            } else {
+                drillRunning = true;
+                if (!activeMilestones.bellAt) activeMilestones.bellAt = formatMMSS(drillElapsedSec);
+                drillInterval = setInterval(() => {
+                    drillElapsedSec++;
+                    const el = document.getElementById('live-drill-clock');
+                    if (el) el.textContent = formatMMSS(drillElapsedSec);
+                }, 1000);
+            }
+            render();
+        }
+
+        function recordMilestone(key, label) {
+            activeMilestones[key] = formatMMSS(drillElapsedSec);
+            showToast(`Milestone "${label}" dicatat: ${activeMilestones[key]}`, 'info');
+            render();
+        }
+
+        function resetDrillTimer() {
+            clearInterval(drillInterval);
+            drillRunning = false;
+            drillElapsedSec = 0;
+            activeMilestones = { bellAt: '', exitClassAt: '', arriveAt: '', headcountAt: '' };
+            render();
+        }
+
+        function saveDrillLog(e) {
+            e.preventDefault();
+            const scenario = document.getElementById('drill-scenario').value;
+            const notes = (document.getElementById('drill-notes')?.value || '').trim();
+            const headcountAt = activeMilestones.headcountAt || formatMMSS(drillElapsedSec);
+
+            if (drillElapsedSec === 0 && !activeMilestones.bellAt) {
+                showToast('Jalankan timer terlebih dahulu sebelum menyimpan hasil simulasi.', 'error');
+                return;
+            }
+
+            STATE.drills.unshift({
+                id: 'dr-' + Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                scenario,
+                bellAt: activeMilestones.bellAt || '00:00',
+                exitClassAt: activeMilestones.exitClassAt || '-',
+                arriveAt: activeMilestones.arriveAt || '-',
+                headcountAt,
+                totalSeconds: drillElapsedSec,
+                notes: notes || 'Tidak ada catatan tambahan.'
+            });
+            resetDrillTimer();
+            saveState();
+            showToast('Riwayat simulasi berhasil disimpan!');
+        }
+
+        function deleteDrill(id) {
+            STATE.drills = STATE.drills.filter(d => d.id !== id);
+            saveState();
+            render();
+            showToast('Riwayat simulasi dihapus.', 'info');
+        }
+
+        function addObstacle(e) {
+            e.preventDefault();
+            const location = document.getElementById('obs-loc').value.trim();
+            const description = document.getElementById('obs-desc').value.trim();
+            const severity = document.getElementById('obs-sev').value;
+            if (!location || !description) {
+                showToast('Lokasi dan deskripsi hambatan fisik wajib diisi.', 'error');
+                return;
+            }
+            STATE.obstacles.unshift({
+                id: 'obs-' + Date.now(),
+                location,
+                description,
+                severity,
+                date: new Date().toISOString().split('T')[0]
+            });
+            saveState();
+            render();
+            showToast('Catatan hambatan fisik ditambahkan.');
+        }
+
+        function deleteObstacle(id) {
+            STATE.obstacles = STATE.obstacles.filter(o => o.id !== id);
+            saveState();
+            render();
+            showToast('Catatan hambatan dihapus.', 'info');
+        }
+
+        // ============================================================
+        // 5. AKSI CHECKLIST PERBAIKAN JALUR
+        // ============================================================
+        function cycleChecklistStatus(id) {
+            const c = STATE.checklist.find(x => x.id === id);
+            if (!c) return;
+            const order = ['Belum', 'Sedang Diperbaiki', 'Baik/Selesai'];
+            const nextIdx = (order.indexOf(c.status) + 1) % order.length;
+            c.status = order[nextIdx];
+            saveState();
+            render();
+        }
+
+        function setChecklistStatus(id, status) {
+            const c = STATE.checklist.find(x => x.id === id);
+            if (!c) return;
+            c.status = status;
+            saveState();
+            render();
+        }
+
+        function updateChecklistNote(id, val) {
+            const c = STATE.checklist.find(x => x.id === id);
+            if (c) { c.note = val; saveState(true); }
+        }
+
+        function addChecklistItem(e) {
+            e.preventDefault();
+            const category = document.getElementById('chk-cat').value;
+            const item = document.getElementById('chk-item').value.trim();
+            const note = document.getElementById('chk-note').value.trim();
+            if (!item) {
+                showToast('Deskripsi item pemeriksaan wajib diisi.', 'error');
+                return;
+            }
+            STATE.checklist.push({ id: 'chk-' + Date.now(), category, item, status: 'Belum', note });
+            saveState();
+            render();
+            showToast('Item checklist baru ditambahkan.');
+        }
+
+        function deleteChecklistItem(id) {
+            STATE.checklist = STATE.checklist.filter(x => x.id !== id);
+            saveState();
+            render();
+            showToast('Item checklist dihapus.', 'info');
+        }
+
+        // ============================================================
+        // 6. AKSI PENGATURAN, EKSPOR CSV/JSON & CETAK
+        // ============================================================
+        function saveProfileSettings(e) {
+            e.preventDefault();
+            const schoolName = document.getElementById('prof-school').value.trim();
+            const address = document.getElementById('prof-addr').value.trim();
+            const principalName = document.getElementById('prof-kepsek').value.trim();
+            const principalNip = document.getElementById('prof-nip').value.trim();
+            const k3Coordinator = document.getElementById('prof-k3').value.trim();
+            const targetMinutes = Number(document.getElementById('prof-target').value) || 5;
+            const paperSize = document.getElementById('prof-paper').value;
+
+            if (!schoolName || !principalName || !k3Coordinator) {
+                showToast('Nama Sekolah, Kepala Sekolah, dan Koordinator K3 wajib diisi.', 'error');
+                return;
+            }
+            STATE.profile = { schoolName, address, principalName, principalNip, k3Coordinator, targetMinutes, paperSize };
+            saveState();
+            render();
+            showToast('Pengaturan profil sekolah & cetak berhasil disimpan!');
+        }
+
+        function downloadCSV(filename, rows) {
+            const csv = rows.map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`File ${filename} berhasil diekspor!`);
+        }
+
+        function exportPICCSV() {
+            const rows = [
+                ['Gedung', 'Lantai', 'Rombel/Ruangan', 'Penyapu Ruangan', 'Pembawa Daftar Hadir', 'Pendamping Khusus', 'Titik Kumpul'],
+                ...STATE.pics.map(p => [p.building, p.floor, p.room, p.sweeper, p.attendance, p.companion, p.assembly])
+            ];
+            downloadCSV('daftar-pic-evakuasi.csv', rows);
+        }
+
+        function exportDrillsCSV() {
+            const rows = [
+                ['RIWAYAT SIMULASI EVAKUASI'],
+                ['Tanggal', 'Skenario', 'Bel Berbunyi', 'Keluar Kelas', 'Tiba TK', 'Absensi Tuntas', 'Total Detik', 'Catatan'],
+                ...STATE.drills.map(d => [d.date, d.scenario, d.bellAt, d.exitClassAt, d.arriveAt, d.headcountAt, d.totalSeconds, d.notes]),
+                [],
+                ['LOG HAMBATAN FISIK'],
+                ['Tanggal', 'Lokasi', 'Tingkat Keparahan', 'Deskripsi'],
+                ...STATE.obstacles.map(o => [o.date, o.location, o.severity, o.description])
+            ];
+            downloadCSV('riwayat-simulasi-hambatan.csv', rows);
+        }
+
+        function exportChecklistCSV() {
+            const rows = [
+                ['Kategori', 'Item Pemeriksaan', 'Status', 'Catatan Tindak Lanjut'],
+                ...STATE.checklist.map(c => [c.category, c.item, c.status, c.note])
+            ];
+            downloadCSV('checklist-jalur-evakuasi.csv', rows);
+        }
+
+        function handleExportJSON() {
+            const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `siaga-evakuasi-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON berhasil diekspor!');
+        }
+
+        function handleImportJSON(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const parsed = JSON.parse(String(ev.target?.result || ''));
+                    if (!parsed || !Array.isArray(parsed.pics) || !Array.isArray(parsed.checklist)) {
+                        throw new Error('Struktur JSON tidak valid. Pastikan file berasal dari backup SiagaEvakuasi.');
+                    }
+                    STATE = {
+                        ...structuredClone(DEFAULT_STATE),
+                        ...parsed,
+                        profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) }
+                    };
+                    applyTheme();
+                    saveState();
+                    render();
+                    showToast('Backup JSON berhasil diimpor!');
+                } catch (err) {
+                    showToast(err?.message || 'Gagal membaca file JSON.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function printFullReport() {
+            navigate('pengaturan');
+            setTimeout(() => window.print(), 200);
+        }
+
+        // ============================================================
+        // 7. RENDERER TIAP MODUL
+        // ============================================================
+        function render() {
+            const view = document.getElementById('app-view');
+            if (activeTab === 'dashboard') view.innerHTML = renderDashboard();
+            else if (activeTab === 'peta') view.innerHTML = renderPeta();
+            else if (activeTab === 'timer') view.innerHTML = renderTimer();
+            else if (activeTab === 'checklist') view.innerHTML = renderChecklist();
+            else if (activeTab === 'pengaturan') view.innerHTML = renderPengaturan();
+            lucide.createIcons();
+            updateStorageIndicator();
+        }
+
+        function renderDashboard() {
+            const totalChk = STATE.checklist.length;
+            const doneChk = STATE.checklist.filter(c => c.status === 'Baik/Selesai').length;
+            const pctChk = totalChk > 0 ? Math.round((doneChk / totalChk) * 100) : 0;
+            const latestDrill = STATE.drills[0];
+            const targetSec = (STATE.profile.targetMinutes || 5) * 60;
+            const isOnTarget = latestDrill && latestDrill.totalSeconds <= targetSec;
+
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold tracking-tight">Dasbor Ringkasan Kesiapan</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">${escapeHTML(STATE.profile.schoolName)} — Target evakuasi maksimal ${STATE.profile.targetMinutes} menit.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="navigate('timer')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-siaga-600 text-white text-xs font-semibold hover:bg-siaga-700 shadow-sm">
+                                <i data-lucide="play" class="w-3.5 h-3.5"></i> Mulai Timer Simulasi
+                            </button>
+                            <button onclick="navigate('peta')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">
+                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Tambah PIC
+                            </button>
+                            <button onclick="printFullReport()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-xs font-semibold hover:opacity-90">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Laporan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4 Kartu Metrik -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            <div class="text-xs font-medium text-slate-500">Total PIC / Rombel</div>
+                            <div class="text-3xl font-extrabold mt-1">${STATE.pics.length}</div>
+                            <div class="text-[11px] text-slate-500 mt-1">Gedung A & B terpetakan</div>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            <div class="text-xs font-medium text-slate-500">Waktu Evakuasi Terakhir</div>
+                            <div class="text-3xl font-extrabold mt-1 text-siaga-600 font-mono">${latestDrill ? latestDrill.headcountAt : '--:--'}</div>
+                            <div class="text-[11px] mt-1 ${isOnTarget ? 'text-emerald-600 font-semibold' : 'text-amber-600'}">
+                                ${latestDrill ? (isOnTarget ? 'Tercapai (≤ ' + STATE.profile.targetMinutes + ' mnt)' : 'Melebihi target!') : 'Belum ada data'}
+                            </div>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            <div class="text-xs font-medium text-slate-500">Checklist Selesai</div>
+                            <div class="text-3xl font-extrabold mt-1 ${pctChk >= 75 ? 'text-emerald-600' : 'text-amber-500'}">${pctChk}%</div>
+                            <div class="text-[11px] text-slate-500 mt-1">${doneChk} dari ${totalChk} item Baik/Selesai</div>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            <div class="text-xs font-medium text-slate-500">Hambatan Fisik Tercatat</div>
+                            <div class="text-3xl font-extrabold mt-1 text-rose-600">${STATE.obstacles.length}</div>
+                            <div class="text-[11px] text-slate-500 mt-1">${STATE.obstacles.filter(o => o.severity === 'Tinggi').length} keparahan Tinggi</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-base">Status Kesiapan Jalur (Perlu Tindak Lanjut)</h3>
+                                <button onclick="navigate('checklist')" class="text-xs font-semibold text-siaga-600 hover:underline">Kelola Checklist</button>
+                            </div>
+                            ${STATE.checklist.filter(c => c.status !== 'Baik/Selesai').length === 0
+                                ? `<p class="text-xs text-emerald-600 py-4">Seluruh item checklist jalur dalam kondisi Baik/Selesai!</p>`
+                                : STATE.checklist.filter(c => c.status !== 'Baik/Selesai').map(c => `
+                                    <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 flex items-start justify-between gap-3">
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400">${escapeHTML(c.category)} • ${escapeHTML(c.status)}</span>
+                                            <p class="text-xs font-semibold mt-0.5">${escapeHTML(c.item)}</p>
+                                            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHTML(c.note || '-')}</p>
+                                        </div>
+                                        <button onclick="setChecklistStatus('${c.id}', 'Baik/Selesai')" class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500">Selesai</button>
+                                    </div>
+                                `).join('')}
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-base">Hambatan Fisik Terkini</h3>
+                                <button onclick="navigate('timer')" class="text-xs font-semibold text-siaga-600 hover:underline">Catat Hambatan</button>
+                            </div>
+                            ${STATE.obstacles.length === 0
+                                ? `<p class="text-xs text-slate-400 py-4">Belum ada catatan hambatan fisik.</p>`
+                                : STATE.obstacles.slice(0, 4).map(o => `
+                                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-xs">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="font-bold">${escapeHTML(o.location)}</span>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${o.severity === 'Tinggi' ? 'bg-rose-100 text-rose-700' : o.severity === 'Sedang' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'}">${escapeHTML(o.severity)}</span>
+                                        </div>
+                                        <p class="text-slate-600 dark:text-slate-300 mt-1">${escapeHTML(o.description)}</p>
+                                    </div>
+                                `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPeta() {
+            const editingPic = editingPicId ? STATE.pics.find(p => p.id === editingPicId) : null;
+
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight">Peta Titik Kumpul & Daftar PIC</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Denah skematis interaktif area sekolah beserta penanggung jawab per gedung, lantai, dan rombel.</p>
+                    </div>
+
+                    <!-- Peta Skematis SVG Interaktif -->
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="map" class="w-4 h-4 text-siaga-600"></i> Peta Skematis Evakuasi Sekolah</h3>
+                            <div class="flex flex-wrap gap-3 text-[11px] text-slate-500">
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Titik Kumpul</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Jalur Evakuasi</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> APAR / P3K</span>
+                            </div>
+                        </div>
+                        <div class="w-full overflow-x-auto rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2">
+                            <svg viewBox="0 0 820 300" class="w-full min-w-[600px] h-auto" role="img" aria-label="Peta Skematis Evakuasi Sekolah">
+                                <defs>
+                                    <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+                                        <path d="M0,0 L0,6 L8,3 z" fill="#ea580c" />
+                                    </marker>
+                                </defs>
+                                <!-- Gedung A -->
+                                <rect x="24" y="28" width="210" height="145" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" />
+                                <text x="129" y="65" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">GEDUNG A</text>
+                                <text x="129" y="88" text-anchor="middle" font-size="11" fill="#1e40af">Lt.1: VII A  |  Lt.2: VIII B</text>
+                                <rect x="92" y="158" width="74" height="16" rx="4" fill="#ef4444" />
+                                <text x="129" y="170" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff">PINTU DARURAT</text>
+
+                                <!-- APAR & P3K Gedung A -->
+                                <circle cx="48" cy="145" r="10" fill="#e11d48" />
+                                <text x="48" y="148" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">P3K</text>
+
+                                <!-- Jalur Evakuasi A -> TK-1 -->
+                                <path d="M129,178 L129,215 L292,215" fill="none" stroke="#ea580c" stroke-width="4" stroke-dasharray="8 6" marker-end="url(#arrow)" />
+
+                                <!-- Titik Kumpul 1 (Lapangan Utama) -->
+                                <rect x="304" y="128" width="210" height="132" rx="16" fill="#d1fae5" stroke="#10b981" stroke-width="3" />
+                                <text x="409" y="175" text-anchor="middle" font-size="15" font-weight="800" fill="#065f46">TITIK KUMPUL 1</text>
+                                <text x="409" y="198" text-anchor="middle" font-size="12" font-weight="600" fill="#047857">(TK-1) Lapangan Utama</text>
+                                <text x="409" y="218" text-anchor="middle" font-size="10" fill="#065f46">Zona Aman Gedung A</text>
+
+                                <!-- Gedung B & Lab -->
+                                <rect x="580" y="28" width="216" height="105" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2" />
+                                <text x="688" y="64" text-anchor="middle" font-size="15" font-weight="700" fill="#581c87">GEDUNG B & LAB IPA</text>
+                                <text x="688" y="86" text-anchor="middle" font-size="11" fill="#6b21a8">Lt.1: Lab IPA  |  Lt.2: IX A</text>
+                                <rect x="650" y="118" width="76" height="16" rx="4" fill="#ef4444" />
+                                <text x="688" y="130" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff">PINTU DARURAT</text>
+
+                                <!-- APAR Lab -->
+                                <circle cx="606" cy="108" r="10" fill="#e11d48" />
+                                <text x="606" y="111" text-anchor="middle" font-size="6.5" font-weight="700" fill="#fff">APAR</text>
+
+                                <!-- Jalur Evakuasi B -> TK-2 -->
+                                <path d="M688,138 L688,184" fill="none" stroke="#ea580c" stroke-width="4" stroke-dasharray="8 6" marker-end="url(#arrow)" />
+
+                                <!-- Titik Kumpul 2 -->
+                                <rect x="588" y="196" width="200" height="72" rx="14" fill="#d1fae5" stroke="#10b981" stroke-width="3" />
+                                <text x="688" y="227" text-anchor="middle" font-size="14" font-weight="800" fill="#065f46">TITIK KUMPUL 2</text>
+                                <text x="688" y="246" text-anchor="middle" font-size="10" font-weight="600" fill="#047857">(TK-2) Parkir Timur • Gedung B</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Form Tambah / Edit PIC -->
+                    <form onsubmit="savePICForm(event)" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-sm">${editingPic ? 'Edit Penanggung Jawab (PIC)' : 'Tambah Penanggung Jawab (PIC) Ruangan / Rombel'}</h3>
+                            ${editingPic ? `<button type="button" onclick="cancelEditPIC()" class="text-xs text-slate-500 hover:underline">Batal Edit</button>` : ''}
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                            <input id="pic-building" value="${escapeHTML(editingPic?.building || '')}" placeholder="Gedung (mis: Gedung A) *" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <input id="pic-floor" value="${escapeHTML(editingPic?.floor || '')}" placeholder="Lantai (mis: Lantai 1) *" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <input id="pic-room" value="${escapeHTML(editingPic?.room || '')}" placeholder="Rombel / Ruang *" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <select id="pic-assembly" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                <option value="TK-1" ${(editingPic?.assembly || 'TK-1') === 'TK-1' ? 'selected' : ''}>Titik Kumpul: TK-1 (Lapangan Utama)</option>
+                                <option value="TK-2" ${editingPic?.assembly === 'TK-2' ? 'selected' : ''}>Titik Kumpul: TK-2 (Parkir Timur)</option>
+                            </select>
+                            <input id="pic-sweeper" value="${escapeHTML(editingPic?.sweeper || '')}" placeholder="Penyapu Ruangan *" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <input id="pic-attendance" value="${escapeHTML(editingPic?.attendance || '')}" placeholder="Pembawa Daftar Hadir *" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <input id="pic-companion" value="${escapeHTML(editingPic?.companion || '')}" placeholder="Pendamping Khusus (ABK/P3K) *" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-siaga-600 text-white text-xs font-semibold hover:bg-siaga-700">${editingPic ? 'Simpan Perubahan' : '+ Tambah PIC'}</button>
+                        </div>
+                    </form>
+
+                    <!-- Tabel PIC -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-slate-50 dark:bg-slate-800/70 uppercase text-[11px] text-slate-500">
+                                    <tr>
+                                        <th class="p-3">Gedung / Lantai</th>
+                                        <th class="p-3">Rombel / Ruang</th>
+                                        <th class="p-3">Penyapu Ruangan</th>
+                                        <th class="p-3">Pembawa Daftar Hadir</th>
+                                        <th class="p-3">Pendamping Khusus</th>
+                                        <th class="p-3 text-center">Titik Kumpul</th>
+                                        <th class="p-3 w-20 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                    ${STATE.pics.map(p => `
+                                        <tr>
+                                            <td class="p-3 font-semibold">${escapeHTML(p.building)} • ${escapeHTML(p.floor)}</td>
+                                            <td class="p-3">${escapeHTML(p.room)}</td>
+                                            <td class="p-3">${escapeHTML(p.sweeper)}</td>
+                                            <td class="p-3">${escapeHTML(p.attendance)}</td>
+                                            <td class="p-3">${escapeHTML(p.companion)}</td>
+                                            <td class="p-3 text-center"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 font-bold text-[10px]">${escapeHTML(p.assembly)}</span></td>
+                                            <td class="p-3 text-center whitespace-nowrap">
+                                                <button onclick="startEditPIC('${p.id}')" title="Edit" class="text-slate-400 hover:text-siaga-600 p-1"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+                                                <button onclick="deletePIC('${p.id}')" title="Hapus" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTimer() {
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight">Pencatat Waktu Simulasi & Hambatan Fisik</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Gunakan stopwatch real-time untuk mencatat 4 milestone evakuasi dan log hambatan di lapangan.</p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6">
+                        <div class="text-center space-y-4">
+                            <div id="live-drill-clock" class="text-6xl sm:text-7xl font-extrabold font-mono tracking-tight text-siaga-600 dark:text-siaga-500">${formatMMSS(drillElapsedSec)}</div>
+                            <div class="flex flex-wrap justify-center gap-2">
+                                <button onclick="toggleDrillTimer()" class="px-6 py-2.5 rounded-xl bg-siaga-600 text-white text-sm font-semibold hover:bg-siaga-700 shadow-sm">
+                                    ${drillRunning ? 'Pause' : 'Start / Bunyikan Bel'}
+                                </button>
+                                <button onclick="resetDrillTimer()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            ${[
+                                { key: 'bellAt', label: '1. Bel Berbunyi' },
+                                { key: 'exitClassAt', label: '2. Mulai Keluar Kelas' },
+                                { key: 'arriveAt', label: '3. Tiba di Titik Kumpul' },
+                                { key: 'headcountAt', label: '4. Absensi Tuntas' }
+                            ].map(m => `
+                                <button type="button" onclick="recordMilestone('${m.key}', '${m.label}')" class="p-4 rounded-xl border text-left transition-all ${activeMilestones[m.key] ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-400' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-siaga-500'}">
+                                    <div class="text-[11px] font-semibold text-slate-500">${m.label}</div>
+                                    <div class="font-mono text-xl font-bold mt-1">${activeMilestones[m.key] || 'Catat →'}</div>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <form onsubmit="saveDrillLog(event)" class="pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                            <div class="sm:col-span-3">
+                                <label class="block text-xs font-semibold mb-1">Skenario</label>
+                                <select id="drill-scenario" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                    <option value="Gempa Bumi">Gempa Bumi</option>
+                                    <option value="Kebakaran">Kebakaran</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-6">
+                                <label class="block text-xs font-semibold mb-1">Catatan Evaluasi Simulasi</label>
+                                <input id="drill-notes" placeholder="Catatan umum jalannya simulasi..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <button type="submit" class="w-full px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Simpan Simulasi</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Riwayat Simulasi -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                        <div class="p-4 border-b border-slate-100 dark:border-slate-800 font-bold text-sm">Riwayat Simulasi (${STATE.drills.length})</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-slate-50 dark:bg-slate-800/70 uppercase text-[11px] text-slate-500">
+                                    <tr>
+                                        <th class="p-3">Tanggal & Skenario</th>
+                                        <th class="p-3 text-center">Bel</th>
+                                        <th class="p-3 text-center">Keluar</th>
+                                        <th class="p-3 text-center">Tiba TK</th>
+                                        <th class="p-3 text-center">Absensi</th>
+                                        <th class="p-3">Catatan</th>
+                                        <th class="p-3 w-12"></th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                    ${STATE.drills.map(d => `
+                                        <tr>
+                                            <td class="p-3"><div class="font-semibold">${escapeHTML(d.scenario)}</div><div class="text-[11px] text-slate-500">${escapeHTML(d.date)}</div></td>
+                                            <td class="p-3 text-center font-mono">${escapeHTML(d.bellAt)}</td>
+                                            <td class="p-3 text-center font-mono">${escapeHTML(d.exitClassAt)}</td>
+                                            <td class="p-3 text-center font-mono">${escapeHTML(d.arriveAt)}</td>
+                                            <td class="p-3 text-center font-mono font-bold text-siaga-600">${escapeHTML(d.headcountAt)}</td>
+                                            <td class="p-3 text-slate-500">${escapeHTML(d.notes)}</td>
+                                            <td class="p-3 text-center"><button onclick="deleteDrill('${d.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Log Catatan Hambatan Fisik -->
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                        <h3 class="font-bold text-base">Log Catatan Hambatan Fisik</h3>
+                        <form onsubmit="addObstacle(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <input id="obs-loc" placeholder="Lokasi hambatan *" class="sm:col-span-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <input id="obs-desc" placeholder="Deskripsi hambatan fisik *" class="sm:col-span-5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <select id="obs-sev" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                <option value="Rendah">Rendah</option>
+                                <option value="Sedang" selected>Sedang</option>
+                                <option value="Tinggi">Tinggi</option>
+                            </select>
+                            <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700">+ Catat</button>
+                        </form>
+                        <div class="space-y-2">
+                            ${STATE.obstacles.length === 0 ? `<p class="text-xs text-slate-400 text-center py-4">Belum ada hambatan fisik tercatat.</p>` : STATE.obstacles.map(o => `
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 flex items-start justify-between gap-3 text-xs">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-bold">${escapeHTML(o.location)}</span>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${o.severity === 'Tinggi' ? 'bg-rose-100 text-rose-700' : o.severity === 'Sedang' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'}">${escapeHTML(o.severity)}</span>
+                                            <span class="text-[10px] text-slate-400">${escapeHTML(o.date)}</span>
+                                        </div>
+                                        <p class="text-slate-600 dark:text-slate-300 mt-1">${escapeHTML(o.description)}</p>
+                                    </div>
+                                    <button onclick="deleteObstacle('${o.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderChecklist() {
+            const categories = ['Semua', 'Pintu Darurat', 'Papan Arah/Signage', 'Kotak P3K', 'APAR', 'Jalur Koridor/Tangga', 'Titik Kumpul', 'Sirine/Bel'];
+            const statuses = ['Semua', 'Belum', 'Sedang Diperbaiki', 'Baik/Selesai'];
+            const filtered = STATE.checklist.filter(c =>
+                (chkFilterCategory === 'Semua' || c.category === chkFilterCategory) &&
+                (chkFilterStatus === 'Semua' || c.status === chkFilterStatus)
+            );
+
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight">Checklist Perbaikan Jalur</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Daftar pemeriksaan sarana darurat dengan filter kategori & status tindak lanjut.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <select onchange="chkFilterCategory=this.value; render();" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                            ${categories.map(cat => `<option value="${escapeHTML(cat)}" ${chkFilterCategory===cat?'selected':''}>Kategori: ${escapeHTML(cat)}</option>`).join('')}
+                        </select>
+                        <select onchange="chkFilterStatus=this.value; render();" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                            ${statuses.map(st => `<option value="${escapeHTML(st)}" ${chkFilterStatus===st?'selected':''}>Status: ${escapeHTML(st)}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <form onsubmit="addChecklistItem(event)" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <select id="chk-cat" class="sm:col-span-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            ${categories.slice(1).map(cat => `<option value="${escapeHTML(cat)}">${escapeHTML(cat)}</option>`).join('')}
+                        </select>
+                        <input id="chk-item" placeholder="Item pemeriksaan baru *" class="sm:col-span-4 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                        <input id="chk-note" placeholder="Catatan tindak lanjut" class="sm:col-span-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                        <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-xl bg-siaga-600 text-white text-xs font-semibold hover:bg-siaga-700">+ Tambah</button>
+                    </form>
+
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-slate-50 dark:bg-slate-800/70 uppercase text-[11px] text-slate-500">
+                                    <tr>
+                                        <th class="p-3 w-36">Kategori</th>
+                                        <th class="p-3">Item Pemeriksaan</th>
+                                        <th class="p-3 w-40 text-center">Status (Klik ubah)</th>
+                                        <th class="p-3 w-64">Catatan Tindak Lanjut</th>
+                                        <th class="p-3 w-12"></th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                    ${filtered.length === 0 ? `<tr><td colspan="5" class="p-8 text-center text-slate-400">Tidak ada item yang cocok dengan filter.</td></tr>` : filtered.map(c => {
+                                        const badgeCls = c.status === 'Baik/Selesai' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                                            : c.status === 'Sedang Diperbaiki' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+                                            : 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
+                                        return `
+                                            <tr>
+                                                <td class="p-3 font-semibold">${escapeHTML(c.category)}</td>
+                                                <td class="p-3">${escapeHTML(c.item)}</td>
+                                                <td class="p-3 text-center">
+                                                    <button type="button" onclick="cycleChecklistStatus('${c.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${badgeCls}">${escapeHTML(c.status)}</button>
+                                                </td>
+                                                <td class="p-3">
+                                                    <input value="${escapeHTML(c.note || '')}" oninput="updateChecklistNote('${c.id}', this.value)" class="w-full px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                                </td>
+                                                <td class="p-3 text-center">
+                                                    <button onclick="deleteChecklistItem('${c.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                                </td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPengaturan() {
+            const p = STATE.profile;
+            const latestDrill = STATE.drills[0];
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+                        <div>
+                            <h2 class="text-2xl font-bold tracking-tight">Pengaturan, Backup & Cetak Laporan</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Kelola profil sekolah untuk Kop Surat, ukuran kertas cetak (A4/F4), ekspor CSV, dan backup JSON.</p>
+                        </div>
+                        <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-siaga-600 text-white text-sm font-semibold hover:bg-siaga-700 shadow-sm">
+                            <i data-lucide="printer" class="w-4 h-4"></i> Cetak Laporan Evaluasi Lengkap (PDF/Print)
+                        </button>
+                    </div>
+
+                    <!-- Form Pengaturan Profil Sekolah -->
+                    <form onsubmit="saveProfileSettings(event)" class="no-print p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                        <h3 class="font-bold text-base">Profil Sekolah & Preferensi Cetak</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Nama Sekolah *</label>
+                                <input id="prof-school" value="${escapeHTML(p.schoolName)}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold mb-1">Alamat Sekolah</label>
+                                <input id="prof-addr" value="${escapeHTML(p.address)}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Nama Kepala Sekolah *</label>
+                                <input id="prof-kepsek" value="${escapeHTML(p.principalName)}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">NIP Kepala Sekolah</label>
+                                <input id="prof-nip" value="${escapeHTML(p.principalNip)}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Koordinator K3 / Evakuasi *</label>
+                                <input id="prof-k3" value="${escapeHTML(p.k3Coordinator)}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Target Waktu Evakuasi (menit)</label>
+                                <input id="prof-target" type="number" min="1" max="30" value="${p.targetMinutes}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Ukuran Kertas Cetak</label>
+                                <select id="prof-paper" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+                                    <option value="A4" ${p.paperSize === 'A4' ? 'selected' : ''}>A4 (210 × 297 mm)</option>
+                                    <option value="F4" ${p.paperSize === 'F4' ? 'selected' : ''}>F4 / Folio (210 × 330 mm)</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <button type="submit" class="w-full px-4 py-2 rounded-xl bg-siaga-600 text-white text-sm font-semibold hover:bg-siaga-700">Simpan Pengaturan</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Portabilitas Data -->
+                    <div class="no-print p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                        <h3 class="font-bold text-base">Ekspor CSV & Backup JSON</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="exportPICCSV()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> CSV Daftar PIC</button>
+                            <button onclick="exportDrillsCSV()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> CSV Simulasi & Hambatan</button>
+                            <button onclick="exportChecklistCSV()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> CSV Checklist Jalur</button>
+                            <button onclick="handleExportJSON()" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i> Ekspor Backup JSON</button>
+                            <button onclick="document.getElementById('json-import-input').click()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5"><i data-lucide="upload" class="w-4 h-4"></i> Impor Backup JSON</button>
+                        </div>
+                    </div>
+
+                    <!-- Pratinjau Laporan Evaluasi Lengkap (Akan Dicetak) -->
+                    <div class="print-area p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6 text-xs">
+                        <!-- Kop Surat -->
+                        <div class="text-center border-b-2 border-slate-800 dark:border-slate-300 pb-3">
+                            <div class="text-lg font-extrabold uppercase tracking-wide">${escapeHTML(p.schoolName)}</div>
+                            <div class="text-xs text-slate-600 dark:text-slate-300">${escapeHTML(p.address)}</div>
+                            <div class="mt-2 font-bold uppercase text-sm">Laporan Evaluasi Simulasi Evakuasi Darurat Sekolah</div>
+                        </div>
+
+                        <!-- 1. Ringkasan Waktu -->
+                        <div>
+                            <h4 class="font-bold text-sm mb-2">1. Ringkasan Waktu Simulasi Terakhir</h4>
+                            ${latestDrill ? `
+                                <table class="w-full text-left border border-slate-300">
+                                    <tr class="bg-slate-50 dark:bg-slate-800">
+                                        <th class="p-2 border border-slate-300">Tanggal</th>
+                                        <th class="p-2 border border-slate-300">Skenario</th>
+                                        <th class="p-2 border border-slate-300">Bel Berbunyi</th>
+                                        <th class="p-2 border border-slate-300">Keluar Kelas</th>
+                                        <th class="p-2 border border-slate-300">Tiba TK</th>
+                                        <th class="p-2 border border-slate-300">Absensi Tuntas</th>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2 border border-slate-300">${escapeHTML(latestDrill.date)}</td>
+                                        <td class="p-2 border border-slate-300">${escapeHTML(latestDrill.scenario)}</td>
+                                        <td class="p-2 border border-slate-300 font-mono">${escapeHTML(latestDrill.bellAt)}</td>
+                                        <td class="p-2 border border-slate-300 font-mono">${escapeHTML(latestDrill.exitClassAt)}</td>
+                                        <td class="p-2 border border-slate-300 font-mono">${escapeHTML(latestDrill.arriveAt)}</td>
+                                        <td class="p-2 border border-slate-300 font-mono font-bold">${escapeHTML(latestDrill.headcountAt)}</td>
+                                    </tr>
+                                </table>
+                            ` : `<p class="text-slate-500">Belum ada data simulasi.</p>`}
+                        </div>
+
+                        <!-- 2. Daftar PIC -->
+                        <div>
+                            <h4 class="font-bold text-sm mb-2">2. Daftar Penanggung Jawab (PIC) Evakuasi</h4>
+                            <table class="w-full text-left border border-slate-300">
+                                <tr class="bg-slate-50 dark:bg-slate-800">
+                                    <th class="p-2 border border-slate-300">Gedung / Lantai</th>
+                                    <th class="p-2 border border-slate-300">Rombel / Ruang</th>
+                                    <th class="p-2 border border-slate-300">Penyapu Ruangan</th>
+                                    <th class="p-2 border border-slate-300">Daftar Hadir</th>
+                                    <th class="p-2 border border-slate-300">Pendamping Khusus</th>
+                                    <th class="p-2 border border-slate-300">TK</th>
+                                </tr>
+                                ${STATE.pics.map(pic => `
+                                    <tr>
+                                        <td class="p-2 border border-slate-300">${escapeHTML(pic.building)} (${escapeHTML(pic.floor)})</td>
+                                        <td class="p-2 border border-slate-300">${escapeHTML(pic.room)}</td>
+                                        <td class="p-2 border border-slate-300">${escapeHTML(pic.sweeper)}</td>
+                                        <td class="p-2 border border-slate-300">${escapeHTML(pic.attendance)}</td>
+                                        <td class="p-2 border border-slate-300">${escapeHTML(pic.companion)}</td>
+                                        <td class="p-2 border border-slate-300 font-bold">${escapeHTML(pic.assembly)}</td>
+                                    </tr>
+                                `).join('')}
+                            </table>
+                        </div>
+
+                        <!-- 3. Hambatan Fisik -->
+                        <div>
+                            <h4 class="font-bold text-sm mb-2">3. Catatan Hambatan Fisik</h4>
+                            <table class="w-full text-left border border-slate-300">
+                                <tr class="bg-slate-50 dark:bg-slate-800">
+                                    <th class="p-2 border border-slate-300">Lokasi</th>
+                                    <th class="p-2 border border-slate-300">Tingkat Keparahan</th>
+                                    <th class="p-2 border border-slate-300">Deskripsi Hambatan</th>
+                                </tr>
+                                ${STATE.obstacles.map(o => `
+                                    <tr>
+                                        <td class="p-2 border border-slate-300 font-semibold">${escapeHTML(o.location)}</td>
+                                        <td class="p-2 border border-slate-300">${escapeHTML(o.severity)}</td>
+                                        <td class="p-2 border border-slate-300">${escapeHTML(o.description)}</td>
+                                    </tr>
+                                `).join('')}
+                            </table>
+                        </div>
+
+                        <!-- 4. Checklist Jalur -->
+                        <div>
+                            <h4 class="font-bold text-sm mb-2">4. Checklist Perbaikan Jalur</h4>
+                            <table class="w-full text-left border border-slate-300">
+                                <tr class="bg-slate-50 dark:bg-slate-800">
+                                    <th class="p-2 border border-slate-300">Kategori</th>
+                                    <th class="p-2 border border-slate-300">Item Pemeriksaan</th>
+                                    <th class="p-2 border border-slate-300">Status</th>
+                                    <th class="p-2 border border-slate-300">Catatan</th>
+                                </tr>
+                                ${STATE.checklist.map(c => `
+                                    <tr>
+                                        <td class="p-2 border border-slate-300 font-semibold">${escapeHTML(c.category)}</td>
+                                        <td class="p-2 border border-slate-300">${escapeHTML(c.item)}</td>
+                                        <td class="p-2 border border-slate-300 font-semibold">${escapeHTML(c.status)}</td>
+                                        <td class="p-2 border border-slate-300">${escapeHTML(c.note || '-')}</td>
+                                    </tr>
+                                `).join('')}
+                            </table>
+                        </div>
+
+                        <!-- Tanda Tangan -->
+                        <div class="grid grid-cols-2 gap-8 pt-8 text-center">
+                            <div>
+                                <p>Mengetahui,</p>
+                                <p class="font-semibold">Kepala Sekolah</p>
+                                <div class="h-16"></div>
+                                <p class="font-bold underline">${escapeHTML(p.principalName)}</p>
+                                <p class="text-[11px] font-mono">NIP. ${escapeHTML(p.principalNip || '-')}</p>
+                            </div>
+                            <div>
+                                <p>Surakarta, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                                <p class="font-semibold">Koordinator K3 / Evakuasi</p>
+                                <div class="h-16"></div>
+                                <p class="font-bold underline">${escapeHTML(p.k3Coordinator)}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // 8. INISIALISASI
+        // ============================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            applyTheme();
+            applyPaperSize();
+            navigate('dashboard');
+        });
+    </script>
+</body>
+</html>
