@@ -120,7 +120,7 @@ Header: "Hambatan Fisik Terkini" + link `Catat Hambatan`
 - **Ikon:** Outline icons (Lucide/Feather style) + emoji
 - **Responsif:** Sidebar bisa di-collapse di mobile
 
-## 🛠️ Tech Stack (Disarankan)
+## 🛠️ Tech Stack
 
 - **HTML5** + **CSS3** (custom properties untuk theming)
 - **JavaScript** vanilla atau framework (React/Vue)
